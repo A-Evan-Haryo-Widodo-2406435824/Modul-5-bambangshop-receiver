@@ -77,7 +77,7 @@ You can install Postman via this website: https://www.postman.com/downloads/
     -   [V] Commit: `Implement receive function in Notification controller.`
     -   [V] Commit: `Implement list_messages function in Notification service.`
     -   [V] Commit: `Implement list function in Notification controller.`
-    -   [ ] Write answers of your learning module's "Reflection Subscriber-2" questions in this README.
+    -   [V] Write answers of your learning module's "Reflection Subscriber-2" questions in this README.
 
 ## Your Reflections
 This is the place for you to write reflections:
@@ -90,3 +90,8 @@ This is the place for you to write reflections:
 2. Rust membutuhkan lazy_static untuk mendefinisikan Vec dan DashMap sebagai variabel statis karena Rust mewajibkan semua variabel static untuk diinitialize menggunakan nilai konstan yang sudah pasti dan teridentifikasi pada proses compiling. Selain itu, struktur data Vec dan DashMap membutuhkan alokasi memori dinamis di Heap yang prosesnya berjalan ketika runtime. Oleh sebab itu, lazy_static digunakan untuk memecahkan masalah dengan menunda proses initialize alokasi memori tersebut sampai variabel statisnya dipanggil untuk pertama kalinya saat runtime. Hal ini berbeda dengan Java yang memiliki JVM untuk menangani inisiaslisasi statis secara otomatis karena Rust mengutamakan memory safety dan menganggap bahwa mutasi pada variabel static berisiko untuk terjadinya race condition.
 
 #### Reflection Subscriber-2
+1. Melalui src/lib.rs, saya menemukan bahwa aplikasi ini memiliki konfigurasi aplikasi yang fleksibel. Hal tersebut tertunjuk pada adanya penggunaan dotenv dan rocket::figment untuk membaca pengaturan aplikasi sehingga pengembang dapat melakukan inisiasi aplikasi yang sama dengan port berbeda karena port secara mudah diubah melalui .env file. Hal yang unik pada penerapan konfigurasi ini juga menggunakan semacam interface-implementation sehingga ada nilai defaultnya. Lalu, saya juga mempelajari bahwa aplikasi mendeklarasikan reqwest::client secara global secara static sehingga aplikasi cukup menggunakan ulang koneksi yang sudah dibuat ketika aplikasi pertama kali berjalan. Satu hal lagi yang saya pelajari adalah adanya standardisasi error handling sehingga program yang ingin handle error cukup memanggil compose_error_response() dan melengkapi parameternya. Hal tersebut sangat baik untuk menjaga konsistensi program.
+
+2. Observer pattern memudahkan dalam plug in subscriber baru karena publisher tidak peduli dengan kondisi Receiver. Publisher hanya menyimpan kontrak berupa URL dari subscriber sehingga kita bisa melakukan spawning banyak receiver baru dan sistem publisher otomatis mengirimkan notifikasi ke semua subscriber terkait tanpa harus mengubah kode lagi. Lalu, ketika saya spawn banyak Receiver dengan port yang berbeda-beda dan satu publisher ternyata ini sangat mudah dilakukan karena setiap instance Receiver berjalan mandiri pada port yang sudah disesuaikan. Hal tersebut diikuti dengan cara kerja Publisher yang dinamis karena ia hanya perlu menerima pendaftaran URL baru ke dalam penyimpanannya dan dapat langsung mengirimkan request HTTP terhadap notfikasi ke semua alamat secara multi-threaded.
+
+3. Saya menggunakan Collection ini baru sampai pengumpulan http requests yang digunakan untuk testing manual atas keberhasilan pengiriman request http dari sisi client. Namun, selanjutnya, saya ingin mencoba jika saya dapat membuat script sederhana untuk proses validasi suatu http response.
