@@ -66,7 +66,7 @@ You can install Postman via this website: https://www.postman.com/downloads/
     -   [V] Commit: `Create Notification database and Notification repository struct skeleton.`
     -   [V] Commit: `Implement add function in Notification repository.`
     -   [V] Commit: `Implement list_all_as_string function in Notification repository.`
-    -   [ ] Write answers of your learning module's "Reflection Subscriber-1" questions in this README.
+    -   [V] Write answers of your learning module's "Reflection Subscriber-1" questions in this README.
 -   **STAGE 3: Implement services and controllers**
     -   [ ] Commit: `Create Notification service struct skeleton.`
     -   [ ] Commit: `Implement subscribe function in Notification service.`
@@ -85,5 +85,8 @@ This is the place for you to write reflections:
 ### Mandatory (Subscriber) Reflections
 
 #### Reflection Subscriber-1
+1. Penggunaan RwLock<> dibutuhkan karena aplikasi web dibuat dengan sifat multi-threaded dan variabel NOTIFICATIONS sebagai variabel statis yang dapat diakses oleh semua request dari thread harus dijaga dengan mekanisme sinkronisasi sehingga tidak akan terjadi race condition ketika ada akses data yang bersamaan. Lalu, implementasi sinkronisasi menggunakan RwLock dan bukan Mutex adalah karena jika menggunakan Mutex, maka thread akan antre untuk membaca ataupun menulis suatu data yang diakses bersamaan. Hal tersebut karena Mutex akan mengunci total data tersebut setiap ada thread yang melakukan operasi manipulasi data. Akan tetapi, pada RwLock, setiap thread dapat membaca data bersamaan tanpa saling blokir, hanya saja data shared memory akan dikunci jika ada salah satu thread yang ingin menulis ke dalamnya.
+
+2. Rust membutuhkan lazy_static untuk mendefinisikan Vec dan DashMap sebagai variabel statis karena Rust mewajibkan semua variabel static untuk diinitialize menggunakan nilai konstan yang sudah pasti dan teridentifikasi pada proses compiling. Selain itu, struktur data Vec dan DashMap membutuhkan alokasi memori dinamis di Heap yang prosesnya berjalan ketika runtime. Oleh sebab itu, lazy_static digunakan untuk memecahkan masalah dengan menunda proses initialize alokasi memori tersebut sampai variabel statisnya dipanggil untuk pertama kalinya saat runtime. Hal ini berbeda dengan Java yang memiliki JVM untuk menangani inisiaslisasi statis secara otomatis karena Rust mengutamakan memory safety dan menganggap bahwa mutasi pada variabel static berisiko untuk terjadinya race condition.
 
 #### Reflection Subscriber-2
